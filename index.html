@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Options Yield Screener</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            color: #333;
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .sort-controls label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .sort-controls select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .positive {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .highlight-best {
+            background: #d4edda !important;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .action-btn:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Options Yield Screener</h1>
+            <p>Compare ROI across different options strategies</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <h3 style="margin-bottom: 20px; color: #333;">Add Option Contract</h3>
+                
+                <!-- Main Entry Form -->
+                <div>
+                    <h4 style="margin-bottom: 15px; color: #555;">Contract Details</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Ticker Symbol</label>
+                            <input type="text" id="ticker" placeholder="AAPL" style="text-transform: uppercase;">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Strategy Type</label>
+                            <select id="strategyType">
+                                <option value="covered-call">Covered Call</option>
+                                <option value="cash-secured-put">Cash-Secured Put</option>
+                                <option value="credit-spread">Credit Spread</option>
+                                <option value="iron-condor">Iron Condor</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="currentPriceGroup">
+                            <label>Current Stock Price ($) <span style="color: #999; font-weight: normal;">(optional)</span></label>
+                            <input type="number" id="currentPrice" step="0.01" placeholder="152.00">
+                            <small style="color: #666; margin-top: 4px; font-size: 0.85em;" id="currentPriceHint">For Covered Call capital calculation</small>
+                        </div>
+
+                        <div class="form-group" id="strikePriceGroup">
+                            <label>Strike Price ($) <span style="color: #999; font-weight: normal;">(optional)</span></label>
+                            <input type="number" id="strikePrice" step="0.01" placeholder="150.00">
+                            <small style="color: #666; margin-top: 4px; font-size: 0.85em;" id="strikePriceHint">For Cash-Secured Put capital calculation</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Premium Received ($ per share)</label>
+                            <input type="number" id="premium" step="0.01" placeholder="2.50">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Capital Required ($)</label>
+                            <input type="number" id="capitalRequired" step="0.01" placeholder="Auto-calculated" readonly style="background: #f0f0f0;">
+                            <small style="color: #666; margin-top: 4px; font-size: 0.85em;" id="capitalHint">For Covered Call: 100 × Stock Price</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Entry Date</label>
+                            <input type="date" id="entryDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Expiration Date</label>
+                            <input type="date" id="expirationDate">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Days to Expiration</label>
+                            <input type="number" id="dte" placeholder="Auto-calculated" readonly style="background: #f0f0f0;">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Contracts</label>
+                            <input type="number" id="contracts" value="1" min="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="addOption()">Add to Screener</button>
+                    <button class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                </div>
+
+                <!-- Theoretical ROI Display -->
+                <div id="theoreticalROIDisplay" style="display: none; margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; color: white;">
+                    <h4 style="margin-bottom: 15px; font-weight: 600;">📊 Theoretical Returns (If Held to Expiration)</h4>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                            <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 5px;">Total Premium</div>
+                            <div id="theoreticalTotalPremium" style="font-size: 1.5em; font-weight: 700;">-</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                            <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 5px;">Capital Required</div>
+                            <div id="theoreticalCapital" style="font-size: 1.5em; font-weight: 700;">-</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                            <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 5px;">ROI</div>
+                            <div id="theoreticalROI" style="font-size: 1.5em; font-weight: 700;">-</div>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                            <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 5px;">Annualized ROI</div>
+                            <div id="theoreticalAnnROI" style="font-size: 1.5em; font-weight: 700;">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optional ROI Tracking - Stacked Below -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px;">
+                    <!-- Actual Exit Section -->
+                    <div style="padding: 15px; background: #e8f5e9; border-radius: 6px; border-left: 4px solid #4caf50;">
+                        <h5 style="margin-bottom: 10px; color: #2e7d32;">Actual Exit (Closed Positions)</h5>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Actual Exit Date</label>
+                            <input type="date" id="actualExitDate">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Buyback Price ($ per share)</label>
+                            <input type="number" id="actualPremium" step="0.01" placeholder="3.70">
+                            <small style="color: #666; margin-top: 4px; font-size: 0.85em;">Cost to close position (or 0 if expired worthless)</small>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Actual Days Held</label>
+                            <input type="number" id="actualDTE" placeholder="Auto-calculated" readonly style="background: #f0f0f0;">
+                        </div>
+
+                        <!-- Actual ROI Display -->
+                        <div id="actualROIDisplay" style="display: none; margin-top: 15px; padding: 12px; background: white; border-radius: 4px; border: 2px solid #4caf50;">
+                            <div style="font-weight: 600; color: #2e7d32; margin-bottom: 8px;">📊 Actual Returns:</div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>ROI:</span>
+                                <span id="actualROIValue" style="font-weight: 700; color: #2e7d32;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Annualized ROI:</span>
+                                <span id="actualAnnROIValue" style="font-weight: 700; color: #2e7d32;">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Residual Value Section -->
+                    <div style="padding: 15px; background: #fff3e0; border-radius: 6px; border-left: 4px solid #ff9800;">
+                        <h5 style="margin-bottom: 10px; color: #e65100;">Residual Value (Open Positions)</h5>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Current Option Value ($)</label>
+                            <input type="number" id="residualValue" step="0.01" placeholder="3.70">
+                            <small style="color: #666; margin-top: 4px; font-size: 0.85em;">Current buyback price per share</small>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>As of Date</label>
+                            <input type="date" id="residualDate">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label>Days to Expiry (from As of Date)</label>
+                            <input type="number" id="residualDaysHeld" placeholder="Auto-calculated" readonly style="background: #f0f0f0;">
+                        </div>
+
+                        <!-- Residual ROI Display -->
+                        <div id="residualROIDisplay" style="display: none; margin-top: 15px; padding: 12px; background: white; border-radius: 4px; border: 2px solid #ff9800;">
+                            <div style="font-weight: 600; color: #e65100; margin-bottom: 8px;">📊 Remaining Potential Returns:</div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Remaining Gain Potential:</span>
+                                <span id="unrealizedGainValue" style="font-weight: 700; color: #e65100;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>ROI on Remainder:</span>
+                                <span id="residualROIValue" style="font-weight: 700; color: #e65100;">-</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Annualized ROI:</span>
+                                <span id="residualAnnROIValue" style="font-weight: 700; color: #e65100;">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid" style="display: none;">
+                <div class="stat-card">
+                    <h3>Total Options</h3>
+                    <div class="value" id="totalOptions">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Best ROI</h3>
+                    <div class="value" id="bestROI">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average ROI</h3>
+                    <div class="value" id="avgROI">-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Premium</h3>
+                    <div class="value" id="totalPremium">$0</div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="results-header">
+                    <h2>Screener Results</h2>
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <button class="btn btn-secondary" onclick="exportData()" style="padding: 8px 16px; font-size: 0.9em;">Export CSV</button>
+                        <button class="btn btn-secondary" onclick="clearAllData()" style="padding: 8px 16px; font-size: 0.9em; background: #dc3545;">Clear All</button>
+                        <div class="sort-controls">
+                            <label>Sort by:</label>
+                            <select id="sortBy" onchange="sortTable()">
+                                <option value="roi-desc">ROI (High to Low)</option>
+                                <option value="roi-asc">ROI (Low to High)</option>
+                                <option value="annualized-desc">Annualized ROI (High to Low)</option>
+                                <option value="premium-desc">Premium (High to Low)</option>
+                                <option value="dte-asc">Days to Expiration (Near to Far)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="resultsTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let options = [];
+
+        // Load data from localStorage on page load
+        function loadData() {
+            const savedData = localStorage.getItem('optionsScreenerData');
+            if (savedData) {
+                try {
+                    options = JSON.parse(savedData);
+                    renderTable();
+                    updateStats();
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            try {
+                localStorage.setItem('optionsScreenerData', JSON.stringify(options));
+            } catch (e) {
+                console.error('Error saving data:', e);
+            }
+        }
+
+        // Update capital hint based on strategy type
+        document.getElementById('strategyType').addEventListener('change', function() {
+            const hint = document.getElementById('capitalHint');
+            const currentPriceHint = document.getElementById('currentPriceHint');
+            const strikePriceHint = document.getElementById('strikePriceHint');
+            const strategy = this.value;
+            
+            switch(strategy) {
+                case 'covered-call':
+                    hint.textContent = 'For Covered Call: 100 × Stock Price';
+                    currentPriceHint.textContent = 'For Covered Call capital calculation';
+                    strikePriceHint.textContent = 'Optional - not needed for option ROI';
+                    break;
+                case 'cash-secured-put':
+                    hint.textContent = 'For Cash-Secured Put: 100 × Strike Price';
+                    currentPriceHint.textContent = 'Optional - not needed for option ROI';
+                    strikePriceHint.textContent = 'For Cash-Secured Put capital calculation';
+                    break;
+                case 'credit-spread':
+                    hint.textContent = 'For Credit Spread: (Width of Spread) × 100';
+                    currentPriceHint.textContent = 'Optional';
+                    strikePriceHint.textContent = 'For spread calculation';
+                    break;
+                case 'iron-condor':
+                    hint.textContent = 'For Iron Condor: (Width of Widest Spread) × 100';
+                    currentPriceHint.textContent = 'Optional';
+                    strikePriceHint.textContent = 'For spread calculation';
+                    break;
+            }
+            calculateCapital();
+        });
+
+        // Auto-calculate capital required
+        function calculateCapital() {
+            const strategy = document.getElementById('strategyType').value;
+            const currentPrice = parseFloat(document.getElementById('currentPrice').value) || 0;
+            const strikePrice = parseFloat(document.getElementById('strikePrice').value) || 0;
+            const contracts = parseInt(document.getElementById('contracts').value) || 1;
+            let capital = 0;
+            
+            switch(strategy) {
+                case 'covered-call':
+                    // Need to own 100 shares per contract at current price
+                    capital = currentPrice * 100 * contracts;
+                    break;
+                case 'cash-secured-put':
+                    // Need cash to buy 100 shares at strike price
+                    capital = strikePrice * 100 * contracts;
+                    break;
+                case 'credit-spread':
+                case 'iron-condor':
+                    // For spreads, this would need additional inputs (width of spread)
+                    // For now, leaving it at 0 or manual entry needed
+                    capital = 0;
+                    break;
+            }
+            
+            if (capital > 0) {
+                document.getElementById('capitalRequired').value = capital.toFixed(2);
+            }
+        }
+
+        document.getElementById('currentPrice').addEventListener('input', calculateCapital);
+        document.getElementById('strikePrice').addEventListener('input', calculateCapital);
+        document.getElementById('contracts').addEventListener('input', calculateCapital);
+
+        // Auto-calculate DTE when dates change
+        function calculateDTE() {
+            const entryDate = document.getElementById('entryDate').value;
+            const expirationDate = document.getElementById('expirationDate').value;
+            
+            if (entryDate && expirationDate) {
+                const entry = new Date(entryDate);
+                const expiry = new Date(expirationDate);
+                const diffTime = expiry - entry;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include both entry and exit day
+                
+                document.getElementById('dte').value = diffDays;
+            }
+        }
+
+        document.getElementById('entryDate').addEventListener('change', calculateDTE);
+        document.getElementById('expirationDate').addEventListener('change', function() {
+            calculateDTE();
+            calculateAndDisplayActualROI();
+            calculateAndDisplayResidualROI();
+            calculateAndDisplayTheoreticalROI();
+        });
+
+        // Auto-calculate actual DTE when actual exit date changes
+        function calculateActualDTE() {
+            const entryDate = document.getElementById('entryDate').value;
+            const actualExitDate = document.getElementById('actualExitDate').value;
+            
+            if (entryDate && actualExitDate) {
+                const entry = new Date(entryDate);
+                const exit = new Date(actualExitDate);
+                const diffTime = exit - entry;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // No +1 - just the difference
+                
+                document.getElementById('actualDTE').value = diffDays;
+            } else {
+                document.getElementById('actualDTE').value = '';
+            }
+        }
+
+        document.getElementById('actualExitDate').addEventListener('change', calculateActualDTE);
+        document.getElementById('entryDate').addEventListener('change', function() {
+            calculateDTE();
+            calculateActualDTE();
+            calculateResidualDays();
+            calculateAndDisplayActualROI();
+            calculateAndDisplayResidualROI();
+        });
+
+        // Auto-calculate residual days LEFT to expiry (not days held)
+        function calculateResidualDays() {
+            const residualDate = document.getElementById('residualDate').value;
+            const expirationDate = document.getElementById('expirationDate').value;
+            
+            if (residualDate && expirationDate) {
+                const residual = new Date(residualDate);
+                const expiry = new Date(expirationDate);
+                const diffTime = expiry - residual;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); // No +1 - just days remaining
+                
+                document.getElementById('residualDaysHeld').value = diffDays;
+            } else {
+                document.getElementById('residualDaysHeld').value = '';
+            }
+        }
+
+        document.getElementById('residualDate').addEventListener('change', calculateResidualDays);
+
+        // Calculate and display Theoretical ROI in real-time
+        function calculateAndDisplayTheoreticalROI() {
+            const premium = parseFloat(document.getElementById('premium').value);
+            const capitalRequired = parseFloat(document.getElementById('capitalRequired').value);
+            const dte = parseInt(document.getElementById('dte').value);
+            const contracts = parseInt(document.getElementById('contracts').value) || 1;
+
+            const displayDiv = document.getElementById('theoreticalROIDisplay');
+
+            if (!isNaN(premium) && !isNaN(capitalRequired) && !isNaN(dte) && dte > 0 && capitalRequired > 0) {
+                const totalPremium = premium * 100 * contracts;
+                const roi = (totalPremium / capitalRequired) * 100;
+                const annualizedROI = (roi / dte) * 365;
+
+                document.getElementById('theoreticalTotalPremium').textContent = '$' + totalPremium.toFixed(2);
+                document.getElementById('theoreticalCapital').textContent = '$' + capitalRequired.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('theoreticalROI').textContent = roi.toFixed(2) + '%';
+                document.getElementById('theoreticalAnnROI').textContent = annualizedROI.toFixed(2) + '%';
+                
+                displayDiv.style.display = 'block';
+            } else {
+                displayDiv.style.display = 'none';
+            }
+        }
+
+        // Add listeners for theoretical ROI calculation
+        document.getElementById('premium').addEventListener('input', function() {
+            calculateAndDisplayActualROI();
+            calculateAndDisplayResidualROI();
+            calculateAndDisplayTheoreticalROI();
+        });
+        document.getElementById('capitalRequired').addEventListener('input', function() {
+            calculateAndDisplayActualROI();
+            calculateAndDisplayResidualROI();
+            calculateAndDisplayTheoreticalROI();
+        });
+        document.getElementById('dte').addEventListener('input', calculateAndDisplayTheoreticalROI);
+        document.getElementById('contracts').addEventListener('input', function() {
+            calculateCapital();
+            calculateAndDisplayActualROI();
+            calculateAndDisplayResidualROI();
+            calculateAndDisplayTheoreticalROI();
+        });
+
+        // Calculate and display Actual ROI in real-time
+        function calculateAndDisplayActualROI() {
+            const premium = parseFloat(document.getElementById('premium').value);
+            const capitalRequired = parseFloat(document.getElementById('capitalRequired').value);
+            const actualPremium = parseFloat(document.getElementById('actualPremium').value);
+            const actualDTE = parseInt(document.getElementById('actualDTE').value);
+            const contracts = parseInt(document.getElementById('contracts').value) || 1;
+
+            const displayDiv = document.getElementById('actualROIDisplay');
+
+            if (!isNaN(premium) && !isNaN(capitalRequired) && !isNaN(actualPremium) && !isNaN(actualDTE) && actualDTE > 0) {
+                // Net premium = premium received - buyback cost (or just the final premium if closed at expiration)
+                const netPremium = (premium - actualPremium) * 100 * contracts;
+                const actualROI = (netPremium / capitalRequired) * 100;
+                const actualAnnualizedROI = (actualROI / actualDTE) * 365;
+
+                document.getElementById('actualROIValue').textContent = actualROI.toFixed(2) + '%';
+                document.getElementById('actualAnnROIValue').textContent = actualAnnualizedROI.toFixed(2) + '%';
+                
+                // Color code based on positive/negative
+                const roiColor = actualROI >= 0 ? '#2e7d32' : '#d32f2f';
+                document.getElementById('actualROIValue').style.color = roiColor;
+                document.getElementById('actualAnnROIValue').style.color = roiColor;
+                
+                displayDiv.style.display = 'block';
+            } else {
+                displayDiv.style.display = 'none';
+            }
+        }
+
+        // Calculate and display Residual ROI in real-time
+        function calculateAndDisplayResidualROI() {
+            const premium = parseFloat(document.getElementById('premium').value);
+            const capitalRequired = parseFloat(document.getElementById('capitalRequired').value);
+            const residualValue = parseFloat(document.getElementById('residualValue').value);
+            const daysLeftToExpiry = parseInt(document.getElementById('residualDaysHeld').value); // This now contains days LEFT
+            const contracts = parseInt(document.getElementById('contracts').value) || 1;
+
+            const displayDiv = document.getElementById('residualROIDisplay');
+
+            if (!isNaN(premium) && !isNaN(capitalRequired) && !isNaN(residualValue) && !isNaN(daysLeftToExpiry) && daysLeftToExpiry > 0) {
+                // Remaining potential gain if held to expiration (option goes to $0)
+                const remainingGainPotential = residualValue * 100 * contracts;
+                const residualROI = (remainingGainPotential / capitalRequired) * 100;
+                const residualAnnualizedROI = (residualROI / daysLeftToExpiry) * 365;
+
+                document.getElementById('unrealizedGainValue').textContent = '$' + remainingGainPotential.toFixed(2);
+                document.getElementById('residualROIValue').textContent = residualROI.toFixed(2) + '%';
+                document.getElementById('residualAnnROIValue').textContent = residualAnnualizedROI.toFixed(2) + '% (over ' + daysLeftToExpiry + ' days)';
+                
+                // Color code based on positive/negative
+                const roiColor = residualROI >= 0 ? '#e65100' : '#d32f2f';
+                document.getElementById('unrealizedGainValue').style.color = roiColor;
+                document.getElementById('residualROIValue').style.color = roiColor;
+                document.getElementById('residualAnnROIValue').style.color = roiColor;
+                
+                displayDiv.style.display = 'block';
+            } else {
+                displayDiv.style.display = 'none';
+            }
+        }
+
+        // Add listeners for actual ROI calculation
+        document.getElementById('actualPremium').addEventListener('input', calculateAndDisplayActualROI);
+        document.getElementById('actualExitDate').addEventListener('change', function() {
+            calculateActualDTE();
+            calculateAndDisplayActualROI();
+        });
+
+        // Add listeners for residual ROI calculation
+        document.getElementById('residualValue').addEventListener('input', calculateAndDisplayResidualROI);
+        document.getElementById('residualDate').addEventListener('change', function() {
+            calculateResidualDays();
+            calculateAndDisplayResidualROI();
+        });
+
+        function addOption() {
+            const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+            const strategyType = document.getElementById('strategyType').value;
+            const currentPrice = parseFloat(document.getElementById('currentPrice').value);
+            const strikePrice = parseFloat(document.getElementById('strikePrice').value);
+            const premium = parseFloat(document.getElementById('premium').value);
+            const capitalRequired = parseFloat(document.getElementById('capitalRequired').value);
+            const dte = parseInt(document.getElementById('dte').value);
+            const entryDate = document.getElementById('entryDate').value;
+            const expirationDate = document.getElementById('expirationDate').value;
+            const contracts = parseInt(document.getElementById('contracts').value) || 1;
+            
+            // Optional actual exit fields
+            const actualExitDate = document.getElementById('actualExitDate').value;
+            const actualPremium = document.getElementById('actualPremium').value ? parseFloat(document.getElementById('actualPremium').value) : null;
+            const actualDTE = document.getElementById('actualDTE').value ? parseInt(document.getElementById('actualDTE').value) : null;
+
+            // Optional residual value fields (for open positions)
+            const residualValue = document.getElementById('residualValue').value ? parseFloat(document.getElementById('residualValue').value) : null;
+            const residualDate = document.getElementById('residualDate').value;
+            const residualDaysHeld = document.getElementById('residualDaysHeld').value ? parseInt(document.getElementById('residualDaysHeld').value) : null;
+
+            // Validation
+            if (!ticker || !currentPrice || !strikePrice || !premium || !capitalRequired || !dte || !entryDate || !expirationDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            // Theoretical calculations (full hold to expiration)
+            const totalPremium = premium * 100 * contracts;
+            const totalCapital = capitalRequired;
+            const theoreticalROI = (totalPremium / totalCapital) * 100;
+            const theoreticalAnnualizedROI = (theoreticalROI / dte) * 365;
+
+            // Actual calculations (if position was closed early)
+            let actualROI = null;
+            let actualAnnualizedROI = null;
+            let actualTotalPremium = null;
+            let status = 'Open';
+
+            if (actualPremium !== null && actualDTE !== null) {
+                actualTotalPremium = actualPremium * 100 * contracts;
+                actualROI = (actualTotalPremium / totalCapital) * 100;
+                actualAnnualizedROI = (actualROI / actualDTE) * 365;
+                status = 'Closed';
+            }
+
+            // Residual calculations (unrealized gain on open position)
+            let residualROI = null;
+            let residualAnnualizedROI = null;
+            let unrealizedGain = null;
+
+            if (residualValue !== null && residualDaysHeld !== null && status === 'Open') {
+                // Unrealized gain = premium received - current buyback cost
+                unrealizedGain = (premium - residualValue) * 100 * contracts;
+                residualROI = (unrealizedGain / totalCapital) * 100;
+                residualAnnualizedROI = (residualROI / residualDaysHeld) * 365;
+            }
+
+            const option = {
+                id: Date.now(),
+                ticker,
+                strategyType,
+                currentPrice,
+                strikePrice,
+                premium,
+                capitalRequired,
+                dte,
+                entryDate,
+                expirationDate,
+                contracts,
+                totalPremium,
+                totalCapital,
+                theoreticalROI,
+                theoreticalAnnualizedROI,
+                // Actual data
+                actualExitDate,
+                actualPremium,
+                actualDTE,
+                actualTotalPremium,
+                actualROI,
+                actualAnnualizedROI,
+                status,
+                // Residual data
+                residualValue,
+                residualDate,
+                residualDaysHeld,
+                residualROI,
+                residualAnnualizedROI,
+                unrealizedGain
+            };
+
+            options.push(option);
+            renderTable();
+            updateStats();
+            saveData(); // Save to localStorage
+            clearForm();
+        }
+
+        function deleteOption(id) {
+            options = options.filter(opt => opt.id !== id);
+            renderTable();
+            updateStats();
+            saveData(); // Save to localStorage
+        }
+
+        function clearForm() {
+            document.getElementById('ticker').value = '';
+            document.getElementById('currentPrice').value = '';
+            document.getElementById('strikePrice').value = '';
+            document.getElementById('premium').value = '';
+            document.getElementById('capitalRequired').value = '';
+            document.getElementById('dte').value = '';
+            document.getElementById('entryDate').value = '';
+            document.getElementById('expirationDate').value = '';
+            document.getElementById('contracts').value = '1';
+            document.getElementById('actualExitDate').value = '';
+            document.getElementById('actualPremium').value = '';
+            document.getElementById('actualDTE').value = '';
+            document.getElementById('residualValue').value = '';
+            document.getElementById('residualDate').value = '';
+            document.getElementById('residualDaysHeld').value = '';
+        }
+
+        function sortTable() {
+            const sortBy = document.getElementById('sortBy').value;
+            
+            switch(sortBy) {
+                case 'roi-desc':
+                    options.sort((a, b) => b.theoreticalROI - a.theoreticalROI);
+                    break;
+                case 'roi-asc':
+                    options.sort((a, b) => a.theoreticalROI - b.theoreticalROI);
+                    break;
+                case 'annualized-desc':
+                    options.sort((a, b) => b.theoreticalAnnualizedROI - a.theoreticalAnnualizedROI);
+                    break;
+                case 'premium-desc':
+                    options.sort((a, b) => b.totalPremium - a.totalPremium);
+                    break;
+                case 'dte-asc':
+                    options.sort((a, b) => a.dte - b.dte);
+                    break;
+            }
+            
+            renderTable();
+        }
+
+        function renderTable() {
+            const container = document.getElementById('resultsTable');
+            
+            if (options.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3>No options added yet</h3>
+                        <p>Add your first option contract above to start screening</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticker</th>
+                            <th>Strategy</th>
+                            <th>Strike</th>
+                            <th>Premium</th>
+                            <th>Contracts</th>
+                            <th>Capital Req.</th>
+                            <th>ROI</th>
+                            <th>Annualized ROI</th>
+                            <th>DTE</th>
+                            <th>Entry Date</th>
+                            <th>Expiration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            options.forEach(opt => {
+                const bestTheoretical = Math.max(...options.map(o => o.theoreticalROI));
+                const isHighlighted = opt.theoreticalROI === bestTheoretical;
+                const rowClass = isHighlighted ? 'highlight-best' : '';
+                
+                html += `
+                    <tr class="${rowClass}">
+                        <td><strong>${opt.ticker}</strong></td>
+                        <td>${formatStrategy(opt.strategyType)}</td>
+                        <td>$${opt.strikePrice.toFixed(2)}</td>
+                        <td>$${opt.premium.toFixed(2)}</td>
+                        <td>${opt.contracts}</td>
+                        <td>$${opt.totalCapital.toLocaleString()}</td>
+                        <td class="positive"><strong>${opt.theoreticalROI.toFixed(2)}%</strong></td>
+                        <td class="positive"><strong>${opt.theoreticalAnnualizedROI.toFixed(2)}%</strong></td>
+                        <td>${opt.dte} days</td>
+                        <td>${opt.entryDate || '-'}</td>
+                        <td>${opt.expirationDate}</td>
+                        <td><button class="action-btn" onclick="deleteOption(${opt.id})">Delete</button></td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function updateStats() {
+            const statsGrid = document.getElementById('statsGrid');
+            
+            if (options.length === 0) {
+                statsGrid.style.display = 'none';
+                return;
+            }
+
+            statsGrid.style.display = 'grid';
+
+            const totalOptions = options.length;
+            const bestTheoretical = Math.max(...options.map(o => o.theoreticalROI));
+            const avgTheoretical = options.reduce((sum, o) => sum + o.theoreticalROI, 0) / totalOptions;
+            const totalPremium = options.reduce((sum, o) => sum + o.totalPremium, 0);
+
+            document.getElementById('totalOptions').textContent = totalOptions;
+            document.getElementById('bestROI').textContent = bestTheoretical.toFixed(2) + '%';
+            document.getElementById('avgROI').textContent = avgTheoretical.toFixed(2) + '%';
+            document.getElementById('totalPremium').textContent = '$' + totalPremium.toLocaleString();
+        }
+
+        function formatStrategy(strategy) {
+            const strategies = {
+                'covered-call': 'Covered Call',
+                'cash-secured-put': 'Cash-Secured Put',
+                'credit-spread': 'Credit Spread',
+                'iron-condor': 'Iron Condor'
+            };
+            return strategies[strategy] || strategy;
+        }
+
+        // Export data to CSV
+        function exportData() {
+            if (options.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            let csv = 'Status,Ticker,Strategy,Current Price,Strike,Premium,Contracts,Theoretical ROI,Theoretical Ann ROI,Actual ROI,Actual Ann ROI,Actual Days,Entry Date,Exit Date\n';
+            
+            options.forEach(opt => {
+                csv += `${opt.status},`;
+                csv += `${opt.ticker},`;
+                csv += `${formatStrategy(opt.strategyType)},`;
+                csv += `${opt.currentPrice},`;
+                csv += `${opt.strikePrice},`;
+                csv += `${opt.premium},`;
+                csv += `${opt.contracts},`;
+                csv += `${opt.theoreticalROI.toFixed(2)},`;
+                csv += `${opt.theoreticalAnnualizedROI.toFixed(2)},`;
+                csv += `${opt.actualROI !== null ? opt.actualROI.toFixed(2) : ''},`;
+                csv += `${opt.actualAnnualizedROI !== null ? opt.actualAnnualizedROI.toFixed(2) : ''},`;
+                csv += `${opt.actualDTE !== null ? opt.actualDTE : ''},`;
+                csv += `${opt.entryDate},`;
+                csv += `${opt.actualExitDate || opt.expirationDate}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `options-screener-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to delete all entries? This cannot be undone.')) {
+                options = [];
+                localStorage.removeItem('optionsScreenerData');
+                renderTable();
+                updateStats();
+            }
+        }
+
+        // Initialize - load saved data on page load
+        loadData();
+    </script>
+</body>
+</html>
